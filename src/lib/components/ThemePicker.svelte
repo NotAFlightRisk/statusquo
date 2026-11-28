@@ -47,9 +47,14 @@
   }
 </script>
 
-<button class="more stamp" popovertarget="themes" aria-label="Choose a theme" title="Choose a theme"
-  >&hellip;</button
+<button
+  class="more stamp"
+  popovertarget="themes"
+  aria-label="Choose a theme"
+  title="Choose a theme"
 >
+  &hellip;
+</button>
 
 <div popover id="themes" class="menu">
   <fieldset>

@@ -40,9 +40,9 @@
       Docker's the quickest way. Pin the pages you care about and that set becomes the homepage:
     </p>
     <p class="run">
-      <code
-        >docker run -p 3000:3000 -e STATUSQUO_PAGES=github,cloudflare,npm notaflightrisk/statusquo</code
-      >
+      <code>
+        docker run -p 3000:3000 -e STATUSQUO_PAGES=github,cloudflare,npm notaflightrisk/statusquo
+      </code>
     </p>
     <p>
       No database to set up, because there isn't one. The
@@ -72,8 +72,10 @@
       Free for anything, work included, under the <a
         href="{REPO}/blob/main/LICENSE"
         target="_blank"
-        rel="noreferrer">MIT licence</a
-      >. No warranty: it's a mirror of what other people publish, so don't hang a pager off it.
+        rel="noreferrer"
+      >
+        MIT licence
+      </a>. No warranty: it's a mirror of what other people publish, so don't hang a pager off it.
     </p>
     <p>
       The status data belongs to the providers who publish it, and their terms apply to it, not
