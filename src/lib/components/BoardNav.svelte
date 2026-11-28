@@ -28,8 +28,10 @@
       href={link.href}
       target={link.away ? '_blank' : undefined}
       rel={link.away ? 'noreferrer' : undefined}
-      aria-current={link.key === here ? 'page' : undefined}>{link.label}</a
+      aria-current={link.key === here ? 'page' : undefined}
     >
+      {link.label}
+    </a>
   {/each}
 </nav>
 

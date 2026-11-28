@@ -26,9 +26,9 @@
         {service.name}
       </a>
     {/if}
-    <span class="stamp"
-      >{dateLabel(entry.startsAt)}{entry.endsAt ? ` → ${dateLabel(entry.endsAt)}` : ''}</span
-    >
+    <span class="stamp">
+      {dateLabel(entry.startsAt)}{entry.endsAt ? ` → ${dateLabel(entry.endsAt)}` : ''}
+    </span>
   </p>
 
   <h3>

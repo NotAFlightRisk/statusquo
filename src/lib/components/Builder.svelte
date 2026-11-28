@@ -94,8 +94,10 @@
             type="button"
             class="drop"
             aria-label="Remove {url}"
-            onclick={() => (pasted = pasted.filter((one) => one !== url))}>&times;</button
+            onclick={() => (pasted = pasted.filter((one) => one !== url))}
           >
+            &times;
+          </button>
         </li>
       {/each}
     </ul>
