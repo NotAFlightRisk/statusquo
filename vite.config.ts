@@ -4,6 +4,7 @@ import adapterVercel from '@sveltejs/adapter-vercel';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const plausible = process.env.PUBLIC_PLAUSIBLE_SCRIPT ?? '';
@@ -17,6 +18,9 @@ const adapters = {
 };
 const target = process.env.ADAPTER ?? (process.env.VERCEL ? 'vercel' : 'cloudflare');
 const adapter = adapters[target as keyof typeof adapters] ?? adapters.cloudflare;
+const workersStandIn = {
+  'cloudflare:workers': fileURLToPath(new URL('src/lib/server/workers.ts', import.meta.url))
+};
 
 export default defineConfig({
   define: {
@@ -24,6 +28,7 @@ export default defineConfig({
     'import.meta.env.PUBLIC_SENTRY_DSN': JSON.stringify(sentry),
     'import.meta.env.SENTRY_RELEASE': JSON.stringify(process.env.GITHUB_SHA ?? '')
   },
+  resolve: { alias: adapter === adapters.cloudflare ? {} : workersStandIn },
   plugins: [
     sveltekit({
       preprocess: vitePreprocess(),
@@ -45,5 +50,5 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     sourcemap: uploadMaps && 'hidden'
   },
-  test: { include: ['tests/**/*.test.ts'] }
+  test: { include: ['tests/**/*.test.ts'], alias: workersStandIn }
 });
