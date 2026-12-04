@@ -14,6 +14,8 @@ describe('normaliseUrl', () => {
     expect(normaliseUrl('http://10.0.0.1')).toBeNull();
     expect(normaliseUrl('http://169.254.169.254/latest/meta-data')).toBeNull();
     expect(normaliseUrl('http://box.internal')).toBeNull();
+    expect(normaliseUrl('http://a.localhost:6379')).toBeNull();
+    expect(normaliseUrl('http://router.home.arpa')).toBeNull();
     expect(normaliseUrl('file:///etc/passwd')).toBeNull();
     expect(normaliseUrl('javascript:alert(1)')).toBeNull();
   });

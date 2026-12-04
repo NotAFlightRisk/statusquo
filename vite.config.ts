@@ -8,7 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const plausible = process.env.PUBLIC_PLAUSIBLE_SCRIPT ?? '';
+const pulse = plausible ? [new URL(plausible).origin as `${string}.${string}`] : [];
 const sentry = process.env.PUBLIC_SENTRY_DSN ?? '';
+const oops = sentry ? [new URL(sentry).origin as `${string}.${string}`] : [];
+// Svelte's SSR stand-in for an img onerror, so it can replay the event after hydrating
+const SVELTE_ERROR_REPLAY = 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=';
 const uploadMaps = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_URL);
 
 const adapters = {
@@ -32,7 +36,21 @@ export default defineConfig({
   plugins: [
     sveltekit({
       preprocess: vitePreprocess(),
-      adapter: adapter()
+      adapter: adapter(),
+      csp: {
+        mode: 'auto',
+        directives: {
+          'default-src': ['self'],
+          'script-src': ['self', 'unsafe-hashes', SVELTE_ERROR_REPLAY, ...pulse],
+          'connect-src': ['self', ...pulse, ...oops],
+          'img-src': ['self', 'data:', 'https:'],
+          'style-src': ['self', 'unsafe-inline'],
+          'font-src': ['self'],
+          'base-uri': ['none'],
+          'form-action': ['self'],
+          'frame-ancestors': ['none']
+        }
+      }
     }),
     uploadMaps &&
       sentryVitePlugin({

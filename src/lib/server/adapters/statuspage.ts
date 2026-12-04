@@ -1,7 +1,7 @@
 import type { Adapter } from './types';
 import type { Incident, Level, Maintenance, Update } from '#lib/types.js';
 import { levelFromText, worst } from '#lib/status.js';
-import { at, fetchJson } from '../http';
+import { at, fetchJson, webLink } from '../http';
 import { strip } from './feed';
 
 const INDICATOR: Record<string, Level> = {
@@ -67,7 +67,7 @@ const updates = (raw: RawUpdate[] = []): Update[] =>
     body: strip(entry.body ?? '')
   }));
 
-const toIncident = (raw: RawIncident): Incident => ({
+const toIncident = (raw: RawIncident, base: string): Incident => ({
   id: raw.id,
   title: raw.name,
   level: INDICATOR[raw.impact] ?? levelFromText(raw.impact),
@@ -75,17 +75,17 @@ const toIncident = (raw: RawIncident): Incident => ({
   resolved: raw.status === 'resolved' || raw.status === 'postmortem',
   startedAt: raw.started_at ?? raw.created_at,
   endedAt: raw.resolved_at ?? null,
-  url: raw.shortlink,
+  url: webLink(base, raw.shortlink),
   updates: updates(raw.incident_updates)
 });
 
-const toMaintenance = (raw: RawMaintenance): Maintenance => ({
+const toMaintenance = (raw: RawMaintenance, base: string): Maintenance => ({
   id: raw.id,
   title: raw.name,
   status: raw.status,
   startsAt: raw.scheduled_for ?? raw.created_at,
   endsAt: raw.scheduled_until ?? null,
-  url: raw.shortlink,
+  url: webLink(base, raw.shortlink),
   updates: updates(raw.incident_updates)
 });
 
@@ -133,8 +133,8 @@ export const statuspage: Adapter = {
       level,
       summary: summary.status?.description ?? '',
       components,
-      incidents: incidents.map(toIncident),
-      maintenances: maintenances.map(toMaintenance)
+      incidents: incidents.map((raw) => toIncident(raw, base)),
+      maintenances: maintenances.map((raw) => toMaintenance(raw, base))
     };
   }
 };
