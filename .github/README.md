@@ -4,6 +4,9 @@
 <br />
 <b>🌐 <a href="https://statusquo.peng.ly/">statusquo.peng.ly</a></b><br />
 </p>
+<p align="center">
+<img src="../static/og.png" width="800" alt="A statusquo board, with each provider's status and its last 90 days of incidents" />
+</p>
 
 <details>
   <summary>Contents</summary>
