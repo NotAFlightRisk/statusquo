@@ -96,7 +96,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     url: 'https://status.mistral.ai',
     site: 'mistral.ai',
     group: 'AI',
-    provider: 'feed'
+    provider: 'statuspage'
   },
   {
     slug: 'modal',
@@ -128,7 +128,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     url: 'https://status.perplexity.com',
     site: 'perplexity.ai',
     group: 'AI',
-    provider: 'instatus'
+    provider: 'statuspage'
   },
   {
     slug: 'pinecone',
@@ -145,14 +145,6 @@ export const CATALOGUE: CatalogueEntry[] = [
     site: 'qdrant.tech',
     group: 'AI',
     provider: 'feed'
-  },
-  {
-    slug: 'replicate',
-    name: 'Replicate',
-    url: 'https://replicatestatus.com',
-    site: 'replicate.com',
-    group: 'AI',
-    provider: 'statuspage'
   },
   {
     slug: 'together',
@@ -304,7 +296,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     url: 'https://status.replit.com',
     site: 'replit.com',
     group: 'Developer tools',
-    provider: 'feed'
+    provider: 'statuspage'
   },
   {
     slug: 'rubygems',
@@ -704,7 +696,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     url: 'https://status.lastpass.com',
     site: 'lastpass.com',
     group: 'Security',
-    provider: 'feed'
+    provider: 'statuspage'
   },
   {
     slug: 'snyk',
@@ -805,10 +797,10 @@ export const CATALOGUE: CatalogueEntry[] = [
   {
     slug: 'stripe',
     name: 'Stripe',
-    url: 'https://status.stripe.com',
+    url: 'https://www.stripestatus.com',
     site: 'stripe.com',
     group: 'Payments',
-    provider: 'feed'
+    provider: 'statuspage'
   },
   {
     slug: 'wise',
@@ -915,14 +907,6 @@ export const CATALOGUE: CatalogueEntry[] = [
     provider: 'statuspage'
   },
   {
-    slug: 'amplitude',
-    name: 'Amplitude',
-    url: 'https://status.amplitude.com',
-    site: 'amplitude.com',
-    group: 'Productivity',
-    provider: 'statuspage'
-  },
-  {
     slug: 'box',
     name: 'Box',
     url: 'https://status.box.com',
@@ -935,14 +919,6 @@ export const CATALOGUE: CatalogueEntry[] = [
     name: 'Calendly',
     url: 'https://www.calendlystatus.com',
     site: 'calendly.com',
-    group: 'Productivity',
-    provider: 'statuspage'
-  },
-  {
-    slug: 'docusign',
-    name: 'Docusign',
-    url: 'https://status.docusign.com',
-    site: 'docusign.com',
     group: 'Productivity',
     provider: 'statuspage'
   },
