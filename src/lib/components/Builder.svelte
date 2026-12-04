@@ -39,6 +39,11 @@
     picked = on ? [...picked, slug] : picked.filter((one) => one !== slug);
   }
 
+  function pickOnlyMatch() {
+    const only = shown.length === 1 ? shown[0].slug : null;
+    if (only && !full && !taken.has(only)) toggle(only, true);
+  }
+
   function add() {
     if (!carried) return;
     pasted = [...pasted, carried];
@@ -62,7 +67,16 @@
   <div class="controls">
     <label class="field">
       <span class="stamp">Filter the index</span>
-      <input type="search" bind:value={filter} placeholder="cloudflare, npm, stripe…" />
+      <input
+        type="search"
+        bind:value={filter}
+        placeholder="cloudflare, npm, stripe…"
+        onkeydown={(event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          pickOnlyMatch();
+        }}
+      />
     </label>
 
     <div class="field">
@@ -70,12 +84,14 @@
       <div class="paste">
         <input
           id="paste"
+          name="page"
           type="text"
           inputmode="url"
           bind:value={typed}
+          disabled={locked}
           placeholder="https://status.example.com"
           onkeydown={(event) => {
-            if (event.key !== 'Enter' || !typed.trim()) return;
+            if (event.key !== 'Enter') return;
             event.preventDefault();
             add();
           }}
@@ -140,10 +156,6 @@
   {#each filteredOut as slug (slug)}
     <input type="hidden" name="page" value={slug} />
   {/each}
-
-  {#if carried}
-    <input type="hidden" name="page" value={carried} />
-  {/if}
 
   <div class="go">
     <button type="submit">Build the board</button>

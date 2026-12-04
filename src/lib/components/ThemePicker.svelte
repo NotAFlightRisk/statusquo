@@ -86,6 +86,7 @@
 
 <style>
   .more {
+    anchor-name: --theme-button;
     padding: var(--space-1) var(--space-3);
     line-height: 1.1;
     background: none;
@@ -114,6 +115,12 @@
     border-radius: var(--radius);
     box-shadow: var(--panel-shadow);
     backdrop-filter: var(--panel-blur);
+
+    @supports (anchor-name: --theme-button) {
+      position-anchor: --theme-button;
+      inset-block-start: calc(anchor(bottom) + var(--space-4));
+      max-height: min(34rem, calc(100dvh - 8rem));
+    }
   }
 
   fieldset {

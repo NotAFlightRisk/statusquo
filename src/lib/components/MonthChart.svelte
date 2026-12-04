@@ -64,7 +64,7 @@
   .bars {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-1);
     align-items: end;
     border-block-end: var(--hairline) solid var(--rule-strong);
