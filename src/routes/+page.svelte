@@ -2,9 +2,14 @@
   import BoardView from '#lib/components/BoardView.svelte';
   import Builder from '#lib/components/Builder.svelte';
   import Meta from '#lib/components/Meta.svelte';
+  import { CATALOGUE } from '#lib/catalogue.js';
   import { boardDescription } from '#lib/describe.js';
 
   let { data } = $props();
+
+  const pitch =
+    `Combine GitHub, Cloudflare, npm and ${CATALOGUE.length - 3} other status pages into one ` +
+    'dashboard and one RSS feed. No account, no database, the board lives in its own URL.';
 </script>
 
 {#if data.board}
@@ -20,11 +25,7 @@
     refreshSeconds={data.site.refreshSeconds}
   />
 {:else}
-  <Meta
-    title="statusquo · every status page you depend on, on one page"
-    description="Combine GitHub, Cloudflare, npm and 50-odd other status pages into one dashboard
-      and one RSS feed. No account, no database, the board lives in its own URL."
-  />
+  <Meta title="statusquo · every status page you depend on, on one page" description={pitch} />
   <Builder tagline={data.site.tagline} icons={data.icons} problem={data.problem ?? undefined} />
 {/if}
 
