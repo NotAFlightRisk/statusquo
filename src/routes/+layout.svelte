@@ -62,9 +62,10 @@
 
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
     padding-block: var(--space-3);
   }
 
@@ -76,10 +77,12 @@
     display: flex;
     align-items: stretch;
     gap: var(--space-2);
+    margin-inline-start: auto;
   }
 
   main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-6);
     padding-block: var(--space-6);
