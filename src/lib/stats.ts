@@ -1,4 +1,4 @@
-import type { Board, Incident, Level, ServiceRef } from './types';
+import type { Board, Incident, Level, Maintenance, ServiceRef } from './types';
 import { LEVELS, worst } from './status';
 
 const DAY_MS = 86_400_000;
@@ -132,6 +132,20 @@ export function impactMix(incidents: Incident[]): { level: Level; count: number 
     .sort((a, b) => LEVELS[b.level].severity - LEVELS[a.level].severity);
 }
 
-export function upcoming<T extends { startsAt: string }>(items: T[], now = Date.now()): T[] {
-  return items.filter((item) => new Date(item.startsAt).valueOf() >= now - DAY_MS);
+type Window = Pick<Maintenance, 'status' | 'startsAt' | 'endsAt'>;
+
+const ahead = (item: Window, now: number) => {
+  const end = item.endsAt
+    ? new Date(item.endsAt).valueOf()
+    : new Date(item.startsAt).valueOf() + DAY_MS;
+  return item.status !== 'completed' && end > now;
+};
+
+export function upcoming<T extends Window>(items: T[], now = Date.now()): T[] {
+  return items.filter((item) => ahead(item, now));
+}
+
+/** Without an end time it's just an announcement, so it can't claim to be running. */
+export function running(item: Window, now = Date.now()): boolean {
+  return Boolean(item.endsAt) && new Date(item.startsAt).valueOf() <= now && ahead(item, now);
 }

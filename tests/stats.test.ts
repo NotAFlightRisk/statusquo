@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { byMonth, heatmap, meanMinutes } from '../src/lib/stats';
+import { byMonth, heatmap, meanMinutes, running, upcoming } from '../src/lib/stats';
 import { coverageStart, tracePath } from '../src/lib/trace';
-import type { Incident } from '../src/lib/types';
+import type { Incident, Maintenance } from '../src/lib/types';
 
 const NOW = Date.parse('2026-08-29T12:00:00Z');
 const DAY = 86_400_000;
@@ -84,5 +84,48 @@ describe('meanMinutes', () => {
 
   it('says nothing rather than zero when no incident has a resolved time', () => {
     expect(meanMinutes([incident(1, { endedAt: null })])).toBeNull();
+  });
+});
+
+const hours = (count: number) => new Date(NOW + count * 3600_000).toISOString();
+
+const window = (from: number, to: number | null, status = 'scheduled'): Maintenance => ({
+  id: `m${from}`,
+  title: 'Planned work',
+  status,
+  startsAt: hours(from),
+  endsAt: to === null ? null : hours(to),
+  updates: []
+});
+
+describe('upcoming', () => {
+  it('drops a window that finished this morning', () => {
+    expect(upcoming([window(-6, -2), window(-6, 2, 'completed')], NOW)).toEqual([]);
+  });
+
+  it('keeps a long window that started weeks ago but is still going', () => {
+    const long = window(-24 * 20, 24 * 7, 'in_progress');
+    expect(upcoming([long], NOW)).toEqual([long]);
+  });
+
+  it('gives a window with no end a day from its start', () => {
+    const fresh = window(-2, null);
+    expect(upcoming([fresh, window(-30, null)], NOW)).toEqual([fresh]);
+  });
+
+  it('never lists a feed window that came without a date', () => {
+    expect(upcoming([{ ...window(0, null), startsAt: '' }], NOW)).toEqual([]);
+  });
+});
+
+describe('running', () => {
+  it('only runs a window between its start and its end', () => {
+    expect(running(window(-1, 1), NOW)).toBe(true);
+    expect(running(window(1, 3), NOW)).toBe(false);
+    expect(running(window(-6, 2, 'completed'), NOW)).toBe(false);
+  });
+
+  it('never runs a window with no end time', () => {
+    expect(running(window(-2, null), NOW)).toBe(false);
   });
 });

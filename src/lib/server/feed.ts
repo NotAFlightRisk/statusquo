@@ -1,7 +1,10 @@
-import type { Board } from '#lib/types.js';
+import type { Board, Maintenance } from '#lib/types.js';
 import { LEVELS } from '#lib/status.js';
 import { allIncidents, allMaintenances } from '#lib/aggregate.js';
 import { boardDescription } from '#lib/describe.js';
+import { upcoming } from '#lib/stats.js';
+
+const MAINTENANCE_CAP = 10;
 
 const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -15,6 +18,12 @@ const rfc822 = (iso: string) => {
   return Number.isNaN(at.valueOf()) ? new Date().toUTCString() : at.toUTCString();
 };
 
+// Windows get booked weeks out, so they're news when first posted, not when they start
+const announced = (entry: Maintenance) =>
+  entry.updates
+    .map((update) => update.at)
+    .sort((a, b) => new Date(a).valueOf() - new Date(b).valueOf())[0] ?? entry.startsAt;
+
 interface Entry {
   title: string;
   link: string;
@@ -23,7 +32,7 @@ interface Entry {
   body: string;
 }
 
-/** One combined feed per board, incidents and maintenance together, newest first. */
+/** One combined feed per board, incidents and the next few maintenance windows, newest first. */
 export function boardFeed(board: Board, origin: string): string {
   const base = `${origin}/s/${board.token}`;
 
@@ -40,13 +49,15 @@ export function boardFeed(board: Board, origin: string): string {
         .join(' ')
         .trim()
     })),
-    ...allMaintenances(board).map((entry) => ({
-      title: `${entry.service.name}: scheduled maintenance, ${entry.title}`,
-      link: safeLink(entry.url, `${base}/${entry.service.slug}`),
-      guid: `${entry.service.slug}-maint-${entry.id}`,
-      at: entry.startsAt,
-      body: entry.updates[0]?.body ?? 'Scheduled maintenance window.'
-    }))
+    ...upcoming(allMaintenances(board))
+      .slice(0, MAINTENANCE_CAP)
+      .map((entry) => ({
+        title: `${entry.service.name}: scheduled maintenance, ${entry.title}`,
+        link: safeLink(entry.url, `${base}/${entry.service.slug}`),
+        guid: `${entry.service.slug}-maint-${entry.id}`,
+        at: announced(entry),
+        body: entry.updates[0]?.body ?? 'Scheduled maintenance window.'
+      }))
   ]
     .sort((a, b) => new Date(b.at).valueOf() - new Date(a.at).valueOf())
     .slice(0, 100);
