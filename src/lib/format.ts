@@ -8,17 +8,18 @@ export function stationCode(slug: string): string {
   return letters.slice(0, 3) || '???';
 }
 
+const split = (count: number, per: number, big: string, small: string) => {
+  const rest = count % per;
+  const whole = `${Math.floor(count / per)}${big}`;
+  return rest ? `${whole} ${rest}${small}` : whole;
+};
+
 export function duration(ms: number): string {
   if (ms < MINUTE) return 'under a minute';
-  if (ms < HOUR) return `${Math.round(ms / MINUTE)}m`;
-  if (ms < DAY) {
-    const hours = Math.floor(ms / HOUR);
-    const minutes = Math.round((ms % HOUR) / MINUTE);
-    return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
-  }
-  const days = Math.floor(ms / DAY);
-  const hours = Math.round((ms % DAY) / HOUR);
-  return hours ? `${days}d ${hours}h` : `${days}d`;
+  const minutes = Math.round(ms / MINUTE);
+  if (minutes < HOUR / MINUTE) return `${minutes}m`;
+  if (minutes < DAY / MINUTE) return split(minutes, HOUR / MINUTE, 'h', 'm');
+  return split(Math.round(ms / HOUR), DAY / HOUR, 'd', 'h');
 }
 
 export function relative(iso: string, now = Date.now()): string {

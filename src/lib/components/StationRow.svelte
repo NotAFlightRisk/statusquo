@@ -10,9 +10,10 @@
     service: Service;
     href: string;
     days?: number;
+    now?: number;
   }
 
-  let { service, href, days = 90 }: Props = $props();
+  let { service, href, days = 90, now }: Props = $props();
 
   let open = $derived(service.incidents.find((incident) => !incident.resolved));
   let latest = $derived(service.incidents[0]);
@@ -36,7 +37,7 @@
   <p class="state"><StatusMark level={service.level} label /></p>
 
   <div class="plot">
-    <Trace incidents={service.incidents} {days} />
+    <Trace incidents={service.incidents} {days} {now} historyFrom={service.historyFrom} />
   </div>
 
   <p class="note">{note}</p>

@@ -43,6 +43,7 @@ export interface ServiceData {
   components: Component[];
   incidents: Incident[];
   maintenances: Maintenance[];
+  historyFrom?: string;
 }
 
 export interface Service extends ServiceData {

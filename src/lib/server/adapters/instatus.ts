@@ -6,7 +6,7 @@ import { loadFeedItems, splitFeedItems } from './feed';
 
 const STATUS: Record<string, Level> = {
   UP: 'operational',
-  HASISSUES: 'partial',
+  HASISSUES: 'degraded',
   UNDERMAINTENANCE: 'maintenance'
 };
 
@@ -47,12 +47,12 @@ export const instatus: Adapter = {
     }));
 
     const status = summary.page.status;
-    const level = STATUS[status] ?? levelFromText(status);
+    const parts = worst(components.map((c) => c.level));
     const items = await loadFeedItems(base);
 
     return {
       name: summary.page.name ?? '',
-      level: components.length ? worst([level, ...components.map((c) => c.level)]) : level,
+      level: parts === 'operational' ? (STATUS[status] ?? levelFromText(status)) : parts,
       summary: '',
       components,
       ...splitFeedItems(items)
