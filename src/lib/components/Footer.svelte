@@ -51,11 +51,19 @@
     </p>
   {:else if panel === 'Privacy'}
     <p>
-      We fetch the status pages you name and nothing else. No cookies, no accounts, no logging of
-      who looked at what.
+      No cookies and no accounts. The server only talks to the status pages on your board, though
+      like most sites it keeps a short log of requests (the page, IP address, rough location and
+      browser) for about a week, for fixing things.
+    </p>
+    <p>
+      Service icons load in your browser straight from DuckDuckGo (or whichever icon service this
+      copy is set up with), so it can see which services you're looking at.
     </p>
     {#if analytics}
-      <p>This site counts visits with Plausible, which is anonymous and doesn't use cookies.</p>
+      <p>
+        This site counts visits with Plausible, which is anonymous and doesn't use cookies, and your
+        board's link is stripped out before it's sent.
+      </p>
     {/if}
     {#if reporting}
       <p>
@@ -64,8 +72,8 @@
       </p>
     {/if}
     <p>
-      Your board lives in its own URL rather than in a database, so there's nothing here to store or
-      leak. Lose the link and it's gone, which is the trade.
+      Your board lives in its own URL rather than in a database. Lose the link and it's gone, which
+      is the trade.
     </p>
   {:else if panel === 'Terms'}
     <p>
