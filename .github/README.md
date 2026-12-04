@@ -83,7 +83,12 @@ docker run -p 3000:3000 -e STATUSQUO_PAGES=github,cloudflare,npm notaflightrisk/
 
 [![Deploy from Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?style=for-the-badge&logo=docker&labelColor=1b2744&link=https%3A%2F%2Fstatusquo.peng.ly)](https://hub.docker.com/r/notaflightrisk/statusquo)
 
-### Option 4: Build from source
+### Option 4: From a release
+
+Grab `site.zip` off the [latest release](https://github.com/NotAFlightRisk/statusquo/releases/latest),
+unzip it, then `node build`. It's a plain Node server (Node 22.12 or newer), on port 3000 by default.
+
+### Option 5: Build from source
 
 Follow the [Development](#development) steps, then `ADAPTER=node npm run build`.<br>
 That puts a Node server in `build/`, which you start with `node build`.
