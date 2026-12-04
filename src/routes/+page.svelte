@@ -13,6 +13,7 @@
     description={boardDescription(data.board)}
     feed="/s/{data.board.token}/feed.xml"
   />
+  <p class="tagline">{data.site.tagline}</p>
   <BoardView
     board={data.board}
     base="/s/{data.board.token}"
@@ -24,5 +25,12 @@
     description="Combine GitHub, Cloudflare, npm and 50-odd other status pages into one dashboard
       and one RSS feed. No account, no database, the board lives in its own URL."
   />
-  <Builder icons={data.icons} problem={data.problem ?? undefined} />
+  <Builder tagline={data.site.tagline} icons={data.icons} problem={data.problem ?? undefined} />
 {/if}
+
+<style>
+  .tagline {
+    max-width: var(--measure);
+    color: var(--text-muted);
+  }
+</style>

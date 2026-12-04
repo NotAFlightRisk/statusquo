@@ -5,11 +5,12 @@
   import { stationCode } from '#lib/format.js';
 
   interface Props {
+    tagline: string;
     icons: string;
     problem?: string;
   }
 
-  let { icons, problem }: Props = $props();
+  let { tagline, icons, problem }: Props = $props();
 
   let filter = $state('');
   let picked = $state<string[]>([]);
@@ -47,7 +48,7 @@
 
 <form class="builder" action="/go" method="GET">
   <div class="lede">
-    <h1>Every status page you depend on, on one page</h1>
+    <h1>{tagline}</h1>
     <p>
       Pick the services you rely on, or paste any status page address. You get one URL back with the
       lot on it, plus an RSS feed. Nothing to sign up for, and nothing stored.
