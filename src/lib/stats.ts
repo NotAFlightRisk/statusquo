@@ -24,10 +24,16 @@ function coveredFrom(incidents: Incident[]): number {
 }
 
 /** One cell per calendar day (UTC), coloured by the worst incident overlapping it. */
-export function heatmap(incidents: Incident[], days = 90, now = Date.now()): DayCell[] {
+export function heatmap(
+  incidents: Incident[],
+  days = 90,
+  now = Date.now(),
+  historyFrom?: string
+): DayCell[] {
   const today = Math.floor(now / DAY_MS) * DAY_MS;
   const start = today - (days - 1) * DAY_MS;
-  const known = coveredFrom(incidents);
+  const from = historyFrom ? Math.min(new Date(historyFrom).valueOf(), now) : -Infinity;
+  const known = Math.max(coveredFrom(incidents), from);
   const cells: DayCell[] = [];
   for (let offset = 0; offset < days; offset += 1) {
     const at = start + offset * DAY_MS;
@@ -62,7 +68,7 @@ export function byMonth(incidents: Incident[], months = 12, now = Date.now()): M
   for (let offset = months - 1; offset >= 0; offset -= 1) {
     const at = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() - offset, 1));
     const month = at.toISOString().slice(0, 7);
-    const hit = incidents.filter((incident) => incident.startedAt.slice(0, 7) === month);
+    const hit = incidents.filter((incident) => day(incident.startedAt).slice(0, 7) === month);
     const counts: Partial<Record<Level, number>> = {};
     for (const incident of hit) counts[incident.level] = (counts[incident.level] ?? 0) + 1;
     buckets.push({
@@ -92,9 +98,12 @@ export function meanMinutes(incidents: Incident[]): number | null {
 }
 
 export function daysSinceIncident(incidents: Incident[], now = Date.now()): number | null {
-  const latest = incidents[0];
-  if (!latest) return null;
-  return Math.floor((now - new Date(latest.startedAt).valueOf()) / DAY_MS);
+  if (!incidents.length) return null;
+  if (incidents.some((incident) => !incident.resolved)) return 0;
+  const latest = Math.max(
+    ...incidents.map((incident) => new Date(incident.endedAt ?? incident.startedAt).valueOf())
+  );
+  return Math.floor((now - latest) / DAY_MS);
 }
 
 export interface ServiceStats {

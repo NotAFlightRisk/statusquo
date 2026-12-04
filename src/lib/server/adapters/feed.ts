@@ -111,6 +111,7 @@ const severity = (item: FeedItem) => {
 export function splitFeedItems(items: FeedItem[]): {
   incidents: Incident[];
   maintenances: Maintenance[];
+  historyFrom?: string;
 } {
   const incidents: Incident[] = items
     .filter((item) => !isMaintenance(item))
@@ -136,7 +137,8 @@ export function splitFeedItems(items: FeedItem[]): {
     updates: item.body ? [{ at: item.at, status: 'update', body: item.body }] : []
   }));
 
-  return { incidents, maintenances };
+  const historyFrom = items.map((item) => item.at).sort()[0];
+  return { incidents, maintenances, historyFrom };
 }
 
 /** Last resort. Current status is inferred from anything still open, so the UI flags it. */

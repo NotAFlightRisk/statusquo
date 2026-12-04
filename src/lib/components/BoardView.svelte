@@ -42,7 +42,7 @@
     </p>
   </div>
   {#each current.services as service (service.token)}
-    <StationRow {service} href="{base}/{service.slug}" />
+    <StationRow {service} href="{base}/{service.slug}" now={Date.parse(current.fetchedAt)} />
   {/each}
 </section>
 

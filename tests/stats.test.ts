@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { byMonth, heatmap, meanMinutes, running, upcoming } from '../src/lib/stats';
+import {
+  byMonth,
+  daysSinceIncident,
+  heatmap,
+  meanMinutes,
+  running,
+  upcoming
+} from '../src/lib/stats';
 import { coverageStart, tracePath } from '../src/lib/trace';
 import type { Incident, Maintenance } from '../src/lib/types';
 
@@ -48,6 +55,16 @@ describe('heatmap', () => {
     expect(cells.at(-1)?.covered).toBe(true);
     expect(cells.filter((cell) => !cell.covered).length).toBeGreaterThan(50);
   });
+
+  it("doesn't call days clean from before the feed starts", () => {
+    const cells = heatmap([], 90, NOW, new Date(NOW - 3 * DAY).toISOString());
+    expect(cells.filter((cell) => cell.covered)).toHaveLength(4);
+  });
+
+  it('still vouches for today when the feed only has maintenance ahead', () => {
+    const cells = heatmap([], 90, NOW, new Date(NOW + 3 * DAY).toISOString());
+    expect(cells.filter((cell) => cell.covered)).toHaveLength(1);
+  });
 });
 
 describe('tracePath', () => {
@@ -74,6 +91,23 @@ describe('byMonth', () => {
     expect(buckets).toHaveLength(12);
     expect(buckets.at(-1)?.total).toBe(2);
     expect(buckets.reduce((sum, bucket) => sum + bucket.total, 0)).toBe(3);
+  });
+
+  it('buckets by the UTC month, whatever offset the provider sent', () => {
+    const late = incident(0, { startedAt: '2026-07-31T20:00:00-08:00' });
+    expect(byMonth([late], 2, NOW).map((bucket) => bucket.total)).toEqual([0, 1]);
+  });
+});
+
+describe('daysSinceIncident', () => {
+  it('stays at zero while an incident is still open', () => {
+    const open = incident(5, { endedAt: null, resolved: false });
+    expect(daysSinceIncident([open], NOW)).toBe(0);
+  });
+
+  it('counts from when the last incident ended, not when it started', () => {
+    const long = incident(10, { endedAt: new Date(NOW - 2 * DAY).toISOString() });
+    expect(daysSinceIncident([incident(4), long], NOW)).toBe(2);
   });
 });
 

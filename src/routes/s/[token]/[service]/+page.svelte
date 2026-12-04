@@ -64,7 +64,12 @@
 
 <section class="panel" aria-labelledby="trace-title">
   <h2 id="trace-title">Last 90 days</h2>
-  <Trace incidents={service.incidents} height={64} />
+  <Trace
+    incidents={service.incidents}
+    height={64}
+    now={Date.parse(data.board.fetchedAt)}
+    historyFrom={service.historyFrom}
+  />
   <dl class="readout">
     <div>
       <dt>Incidents on record</dt>
@@ -76,7 +81,7 @@
     </div>
     <div>
       <dt>Quiet for</dt>
-      <dd class="mono">{quiet === null ? '—' : `${quiet} days`}</dd>
+      <dd class="mono">{quiet === null ? '—' : `${quiet} ${quiet === 1 ? 'day' : 'days'}`}</dd>
     </div>
     <div>
       <dt>Components watched</dt>

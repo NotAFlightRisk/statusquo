@@ -9,13 +9,14 @@
     days?: number;
     height?: number;
     now?: number;
+    historyFrom?: string;
   }
 
-  let { incidents, days = 90, height = 40, now = Date.now() }: Props = $props();
+  let { incidents, days = 90, height = 40, now = Date.now(), historyFrom }: Props = $props();
 
   const WIDTH = 720;
 
-  let cells = $derived(heatmap(incidents, days, now));
+  let cells = $derived(heatmap(incidents, days, now, historyFrom));
   let path = $derived(tracePath(cells, WIDTH, height));
   let bands = $derived(traceBands(cells, WIDTH));
   let troubled = $derived(cells.filter((cell) => cell.level !== 'operational' && cell.covered));
