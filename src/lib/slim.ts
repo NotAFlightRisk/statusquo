@@ -17,10 +17,7 @@ const withUpdates = <T extends { updates: Update[] }>(item: T, keep: number): T 
   updates: trim(item.updates, keep)
 });
 
-/**
- * Cloudflare alone publishes 470 components and pages of update history per incident, so the
- * full board is about a megabyte. Each view carries only the prose it actually renders.
- */
+/** A full board runs to a megabyte, so each view keeps only the prose it renders. */
 const listed = <T extends { updates: Update[] }>(items: T[]): T[] =>
   items.map((item, index) => withUpdates(item, index < WITH_BODIES ? 1 : 0));
 

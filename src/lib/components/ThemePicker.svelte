@@ -23,9 +23,7 @@
     if (isTheme(arriving)) apply(arriving);
   });
 
-  // A board wears its theme in the URL, so a link you send someone arrives looking the same.
-  // page.url drives the reactivity but goes stale after a shallow goto, so the query comes from
-  // the address bar itself.
+  // the theme rides in the URL, read off the address bar since page.url goes stale
   $effect(() => {
     if (!routed || !page.url.pathname.startsWith('/s/')) return;
     const wanted = theme === DEFAULT_THEME ? null : theme;

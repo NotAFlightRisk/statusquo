@@ -10,12 +10,6 @@
     <script nonce="%sveltekit.nonce%">
       // both are set before first paint, so a shared or saved look never flashes
       const el = document.documentElement;
-      // this key held light/dark before themes existed, so move an old one across
-      const was = localStorage.getItem('statusquo-theme');
-      if (was === 'light' || was === 'dark') {
-        localStorage.setItem('statusquo-mode', was);
-        localStorage.removeItem('statusquo-theme');
-      }
       const mode = localStorage.getItem('statusquo-mode');
       if (mode) el.dataset.mode = mode;
       const theme =

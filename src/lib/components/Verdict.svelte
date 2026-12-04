@@ -1,8 +1,9 @@
 <script lang="ts">
   import StatusMark from './StatusMark.svelte';
-  import { LEVELS, isDown } from '#lib/status.js';
+  import { verdict } from '#lib/describe.js';
+  import { LEVELS } from '#lib/status.js';
   import { relative } from '#lib/format.js';
-  import type { Board, Service } from '#lib/types.js';
+  import type { Board } from '#lib/types.js';
 
   interface Props {
     board: Board;
@@ -10,29 +11,23 @@
 
   let { board }: Props = $props();
 
-  let troubled = $derived(board.services.filter((service) => isDown(service.level)));
-  let servicing = $derived(board.services.filter((service) => service.level === 'maintenance'));
-  let unclear = $derived(board.services.filter((service) => service.level === 'unknown'));
   let unreadable = $derived(board.services.filter((service) => service.error));
 
-  function listed(services: Service[]): string {
-    const names = services.map((service) => service.name);
+  function listed(names: string[]): string {
     return names.length === 1
       ? names[0]
       : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   }
 
   let headline = $derived.by(() => {
+    const { group, names } = verdict(board.services);
     const total = board.services.length;
     const noun = total === 1 ? 'station' : 'stations';
-    if (troubled.length) {
-      return `${listed(troubled)} ${troubled.length === 1 ? 'is' : 'are'} having trouble`;
-    }
-    if (unreadable.length === total) return `Nothing readable across ${total} ${noun}`;
-    if (servicing.length) {
-      return `${listed(servicing)} ${servicing.length === 1 ? 'is' : 'are'} under maintenance`;
-    }
-    if (unclear.length) return `No clear status from ${listed(unclear)}`;
+    const verb = names.length === 1 ? 'is' : 'are';
+    if (group === 'trouble') return `${listed(names)} ${verb} having trouble`;
+    if (group === 'unreadable') return `Nothing readable across ${total} ${noun}`;
+    if (group === 'maintenance') return `${listed(names)} ${verb} under maintenance`;
+    if (group === 'unclear') return `No clear status from ${listed(names)}`;
     return `All ${total} ${noun} running clean`;
   });
 </script>

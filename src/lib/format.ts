@@ -44,17 +44,6 @@ export function dateLabel(iso: string): string {
   });
 }
 
-export function dayLabel(iso: string): string {
-  const at = new Date(iso);
-  if (Number.isNaN(at.valueOf())) return '';
-  return at.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC'
-  });
-}
-
 export function minutesLabel(minutes: number): string {
   return duration(minutes * MINUTE);
 }

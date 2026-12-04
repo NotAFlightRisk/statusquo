@@ -3,8 +3,7 @@ import type { Target } from './types';
 
 export const MAX_SERVICES = 10;
 
-// Every IP literal, in every base, ends in a numeric label. Requiring an alphabetic TLD
-// rejects the lot in one rule: 0177.0.0.1, 2130706433, 0x7f000001, [fc00::1], localhost.
+// an IP in any base (0177.0.0.1, 0x7f000001, [fc00::1]) ends in a number, so a letter TLD bins it
 const DNS_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 
 const PRIVATE_SUFFIX =

@@ -1,9 +1,6 @@
 import type { Action } from 'svelte/action';
 
-/**
- * A floating readout for chart marks, which are too small to label in place.
- * Purely visual - every figure it shows is already in the page as text.
- */
+/** A readout for chart marks too small to label, and every figure is in the page too. */
 let bubble: HTMLDivElement | null = null;
 let users = 0;
 
