@@ -1,6 +1,7 @@
 <script lang="ts">
   import ServiceIcon from './ServiceIcon.svelte';
   import { dateLabel, relative } from '#lib/format.js';
+  import { running } from '#lib/stats.js';
   import type { Maintenance, ServiceRef } from '#lib/types.js';
 
   interface Props {
@@ -10,16 +11,11 @@
   }
 
   let { entry, service, detail = false }: Props = $props();
-
-  let starts = $derived(new Date(entry.startsAt).valueOf());
-  let running = $derived(
-    starts <= Date.now() && (!entry.endsAt || new Date(entry.endsAt).valueOf() > Date.now())
-  );
 </script>
 
 <article class="entry">
   <p class="head">
-    <span class="when mono" class:running>{relative(entry.startsAt)}</span>
+    <span class="when mono" class:running={running(entry)}>{relative(entry.startsAt)}</span>
     {#if service}
       <a class="who" href="/s/{service.token}">
         <ServiceIcon src={service.icon} name={service.name} slug={service.slug} size={16} />
