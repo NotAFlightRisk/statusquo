@@ -71,7 +71,9 @@ async function load(target: Target, icons: string): Promise<Service> {
 
   return unread(
     base,
-    'No status API or feed found here. Check the URL points at the status page itself.'
+    target.entry
+      ? "Didn't answer just now."
+      : 'No status API or feed found here. Check the URL points at the status page itself.'
   );
 }
 
