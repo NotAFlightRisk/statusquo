@@ -32,7 +32,7 @@
 <Verdict board={current} />
 <BoardNav {base} here="board" />
 
-<section class="drum panel" aria-labelledby="drum-title">
+<section class="drum panel" aria-labelledby="drum-title" data-sveltekit-preload-data="tap">
   <div class="head">
     <h2 id="drum-title">The network</h2>
     <p class="stamp">

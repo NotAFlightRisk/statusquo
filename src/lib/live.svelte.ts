@@ -1,9 +1,5 @@
 import type { Board } from './types';
 
-/**
- * Cloudflare rewrites our max-age on every edge hit, so a plain fetch stops asking after
- * one interval. 'no-cache' revalidates and keeps the edge cache doing its job.
- */
 export function livePoll(source: () => Board, seconds: () => number) {
   let fetched = $state<Board | null>(null);
   let stale = $state(false);
@@ -13,8 +9,18 @@ export function livePoll(source: () => Board, seconds: () => number) {
 
   $effect(() => {
     const url = `/api/board/${source().token}`;
-    const timer = setInterval(async () => {
+    const every = seconds() * 1000;
+    let timer = setTimeout(poll, every);
+    let paused = false;
+    let stopped = false;
+
+    async function poll() {
+      if (document.hidden) {
+        paused = true;
+        return;
+      }
       try {
+        // 'no-cache' revalidates, so no cache along the way can freeze the board
         const res = await fetch(url, {
           cache: 'no-cache',
           headers: { accept: 'application/json' }
@@ -25,8 +31,21 @@ export function livePoll(source: () => Board, seconds: () => number) {
       } catch {
         stale = true;
       }
-    }, seconds() * 1000);
-    return () => clearInterval(timer);
+      if (!stopped) timer = setTimeout(poll, every);
+    }
+
+    function wake() {
+      if (document.hidden || !paused) return;
+      paused = false;
+      poll();
+    }
+
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', wake);
+    };
   });
 
   return {

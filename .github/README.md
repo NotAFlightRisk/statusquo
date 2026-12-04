@@ -97,7 +97,7 @@ All optional. Copy `.env.example` if you'd rather use a file.
 | `STATUSQUO_TITLE`           | `statusquo`        | What to call the instance.                                                                                                    |
 | `STATUSQUO_TAGLINE`         | _(a sensible one)_ | The line under the name.                                                                                                      |
 | `STATUSQUO_PUBLIC`          | `true`             | Set `false` to lock it to the pinned board, so the builder and every other board 404. Needs `STATUSQUO_PAGES`.                |
-| `STATUSQUO_REFRESH_SECONDS` | `60`               | How long a board is held at the edge, and how often an open page asks for a fresh one. Minimum 15.                            |
+| `STATUSQUO_REFRESH_SECONDS` | `60`               | How often an open page asks for a fresh board, and how long the server holds one (30 seconds at least). Minimum 15.           |
 | `STATUSQUO_ICONS`           | DuckDuckGo         | Icon URL template. `{domain}` is replaced with the service's domain.                                                          |
 | `PUBLIC_PLAUSIBLE_SCRIPT`   | _(none)_           | Your [Plausible](https://plausible.io/) script URL, to count visits. Read at build time, so set it before building.           |
 
