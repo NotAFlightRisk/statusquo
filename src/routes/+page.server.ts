@@ -1,6 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { loadBoard } from '#lib/server/board.js';
-import { cacheHeaders } from '#lib/server/load.js';
+import { boardOrFail, cacheHeaders } from '#lib/server/load.js';
 import { siteConfig } from '#lib/server/config.js';
 import { slimBoard } from '#lib/slim.js';
 
@@ -12,7 +11,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 
   cacheHeaders(setHeaders);
   return {
-    board: slimBoard(await loadBoard(config.pinned, config.title)),
+    board: slimBoard(await boardOrFail(config.pinned)),
     icons: config.icons,
     problem: null
   };
