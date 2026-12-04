@@ -28,7 +28,7 @@
 <section class="panel" aria-labelledby="ahead-title">
   <h2 id="ahead-title" class="stamp">Ahead</h2>
   {#each ahead as entry (entry.service.token + entry.id)}
-    <MaintenanceItem {entry} service={entry.service} detail />
+    <MaintenanceItem {entry} service={entry.service} {base} detail />
   {:else}
     <p class="empty">
       Nothing announced. Providers tend to give a few days' notice, so check back.
@@ -40,7 +40,7 @@
   <section class="panel" aria-labelledby="past-title">
     <h2 id="past-title" class="stamp">Already done</h2>
     {#each past as entry (entry.service.token + entry.id)}
-      <MaintenanceItem {entry} service={entry.service} />
+      <MaintenanceItem {entry} service={entry.service} {base} />
     {/each}
   </section>
 {/if}

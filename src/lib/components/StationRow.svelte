@@ -27,9 +27,9 @@
 
 <article class="station" class:faulty={service.error}>
   <a class="name" {href}>
-    <ServiceIcon src={service.icon} name={service.name} slug={service.slug} />
+    <ServiceIcon src={service.icon} slug={service.slug} />
     <span>
-      <span class="mono code">{stationCode(service.slug)}</span>
+      <span class="mono code" aria-hidden="true">{stationCode(service.slug)}</span>
       {service.name}
     </span>
   </a>
