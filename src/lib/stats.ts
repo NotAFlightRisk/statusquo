@@ -1,5 +1,6 @@
 import type { Board, Incident, Level, Maintenance, ServiceRef } from './types';
 import { LEVELS, worst } from './status';
+import { ref } from './aggregate';
 
 const DAY_MS = 86_400_000;
 
@@ -12,10 +13,7 @@ export interface DayCell {
   incidents: Incident[];
 }
 
-/**
- * Providers page their history, so a busy one's 50 incidents may only reach back a few weeks.
- * Anything older than that is unknown, not quiet, and the trace has to say so.
- */
+/** History is paged, so before a provider's oldest incident is unknown, not quiet. */
 const PAGE_CAP = 25;
 
 function coveredFrom(incidents: Incident[]): number {
@@ -117,13 +115,7 @@ export interface ServiceStats {
 export function serviceStats(board: Board, now = Date.now()): ServiceStats[] {
   const since = now - 90 * DAY_MS;
   return board.services.map((service) => ({
-    service: {
-      token: service.token,
-      slug: service.slug,
-      name: service.name,
-      icon: service.icon,
-      level: service.level
-    },
+    service: ref(service),
     total: service.incidents.length,
     last90: service.incidents.filter((one) => new Date(one.startedAt).valueOf() >= since).length,
     mttrMinutes: meanMinutes(service.incidents),

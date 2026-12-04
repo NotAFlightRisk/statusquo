@@ -32,6 +32,9 @@ jobs:
           - label: build
             emoji: 🏗️
             run: npm run build
+          - label: vercel
+            emoji: ▲
+            run: ADAPTER=vercel npm run build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

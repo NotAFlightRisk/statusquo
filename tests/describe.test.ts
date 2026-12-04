@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boardDescription } from '../src/lib/describe';
-import type { Board, Level } from '../src/lib/types';
+import { boardDescription, verdict } from '../src/lib/describe';
+import type { Board, Level, Service } from '../src/lib/types';
 
 const board = (...services: [string, Level][]) =>
   ({ services: services.map(([name, level]) => ({ name, level })) }) as Board;
@@ -25,5 +25,13 @@ describe('boardDescription', () => {
     const text = boardDescription(board(['Slack', 'major'], ['example.com', 'unknown']));
     expect(text).toContain('Slack reporting trouble');
     expect(text).not.toContain('example.com reporting');
+  });
+
+  it('owns up when it could read nothing, rather than naming every station', () => {
+    const services = ['a.example', 'b.example'].map(
+      (name) => ({ name, level: 'unknown', error: 'No status API or feed found here.' }) as Service
+    );
+    expect(verdict(services)).toEqual({ group: 'unreadable', names: [] });
+    expect(boardDescription({ services } as Board)).toContain('nothing readable just now');
   });
 });

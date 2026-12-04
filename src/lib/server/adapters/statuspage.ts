@@ -115,8 +115,7 @@ export const statuspage: Adapter = {
       }));
 
     const list = <T>(value: T[] | undefined) => (Array.isArray(value) ? value : []);
-    // Summary first, since its copy of a live incident is the fresher one and dedupe keeps
-    // whichever it sees first
+    // summary first, as its copy of a live incident is fresher and dedupe keeps the first
     const incidents = [...list(summary.incidents), ...list(history?.incidents)];
     const maintenances = [
       ...list(summary.scheduled_maintenances),

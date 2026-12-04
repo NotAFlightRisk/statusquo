@@ -6,8 +6,7 @@ import { at, fetchJson, webLink } from '../http';
 const COMPONENT: Level[] = ['unknown', 'operational', 'degraded', 'partial', 'major'];
 const SCHEDULE = ['scheduled', 'in_progress', 'completed'];
 
-// Cachet's incident status is a lifecycle (investigating/identified/watching/fixed), not a
-// severity, so there is no impact to report. Fixed is 4.
+// an incident's status is its lifecycle (4 is fixed), not a severity, so there's no impact
 const FIXED = 4;
 
 interface RawComponent {

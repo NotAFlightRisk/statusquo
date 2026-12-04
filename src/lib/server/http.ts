@@ -9,11 +9,7 @@ interface Fetched {
   url: string;
 }
 
-/**
- * Every upstream read is best effort - a miss degrades one field, never the whole page.
- * Redirects are followed by hand so each hop gets the same guard the pasted URL got,
- * otherwise a 302 walks the fetcher straight into a private network.
- */
+/** Best effort, and each redirect hop gets the private-network guard too. */
 export async function fetchText(url: string, accept = '*/*'): Promise<Fetched | null> {
   let target: string | null = normaliseUrl(url);
   try {

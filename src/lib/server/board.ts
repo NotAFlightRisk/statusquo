@@ -1,5 +1,6 @@
 import { waitUntil } from 'cloudflare:workers';
 import type { Board, Service, Target } from '#lib/types.js';
+import { byNewest } from '#lib/aggregate.js';
 import { worst } from '#lib/status.js';
 import { decodeToken, encodeToken, slugFor } from '#lib/token.js';
 import { ADAPTERS, BY_ID } from './adapters';
@@ -9,8 +10,6 @@ const MEMO_MS = 30_000;
 const MEMO_LIMIT = 300;
 const DEADLINE_MS = 12_000;
 const memo = new Map<string, { at: number; service: Promise<Service> }>();
-
-const byNewest = (a: string, b: string) => new Date(b).valueOf() - new Date(a).valueOf();
 
 function dedupe<T extends { id: string }>(items: T[]): T[] {
   const seen = new Map<string, T>();

@@ -1,9 +1,9 @@
 import type { Board, Incident, Maintenance, Service, ServiceRef } from './types';
 
-const byNewest = (a: string, b: string) => new Date(b).valueOf() - new Date(a).valueOf();
+export const byNewest = (a: string, b: string) => new Date(b).valueOf() - new Date(a).valueOf();
 
 /** Only what the list rows render, so a flat list does not re-serialise every service. */
-const ref = (service: Service): ServiceRef => ({
+export const ref = (service: Service): ServiceRef => ({
   token: service.token,
   slug: service.slug,
   name: service.name,
