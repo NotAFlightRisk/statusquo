@@ -92,7 +92,8 @@ That puts a Node server in `build/`, which you start with `node build`.
 
 ## Configuration
 
-All optional. Copy `.env.example` if you'd rather use a file.
+All optional. Copy `.env.example` to `.env` if you'd rather use a file. `npm run dev` reads it, but `node build`
+and Docker don't, so hand it over with `node --env-file=.env build` or `docker run --env-file .env`.
 
 | Variable                    | Default            | What it does                                                                                                                  |
 | --------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -102,10 +103,14 @@ All optional. Copy `.env.example` if you'd rather use a file.
 | `STATUSQUO_PUBLIC`          | `true`             | Set `false` to lock it to the pinned board, so the builder and every other board 404. Needs `STATUSQUO_PAGES`.                |
 | `STATUSQUO_REFRESH_SECONDS` | `60`               | How often an open page asks for a fresh board, and how long the server holds one (30 seconds at least). Minimum 15.           |
 | `STATUSQUO_ICONS`           | DuckDuckGo         | Icon URL template. `{domain}` is replaced with the service's domain.                                                          |
+| `ORIGIN`                    | _(the request)_    | Where it's served from, like `http://status.lan:3000`. Without it, Node and Docker assume `https://` in links.                |
 | `PUBLIC_PLAUSIBLE_SCRIPT`   | _(none)_           | Your [Plausible](https://plausible.io/) script URL, to count visits. Read at build time, so set it before building.           |
+| `PUBLIC_SENTRY_DSN`         | _(none)_           | A Sentry-compatible DSN, to collect errors. Read at build time, and with none set the error reporting is left out.            |
 
-A board is capped at 10 services, because each one costs up to three upstream requests and
-Cloudflare Workers allows 50 per request.
+A board is capped at 10 services. One on Statuspage costs three upstream requests, but a page
+nothing recognises can take 14 before redirects, and Cloudflare's Free plan allows 50 per request.
+So on a free Worker, a board of ten pasted pages can run out, and the ones it doesn't reach show
+as unreadable.
 
 ---
 
