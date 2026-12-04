@@ -36,10 +36,10 @@ export function tokenFor(raw: string): string | null {
   const url = normaliseUrl(raw);
   if (!url) return null;
   const parsed = new URL(url);
-  const plain = parsed.pathname === '/' && !parsed.search && parsed.protocol === 'https:';
+  const plain = parsed.pathname === '/' && !parsed.search;
   const known = BY_HOST.get(parsed.host);
   if (known && plain) return known.slug;
-  return plain ? `u.${parsed.host}` : `b.${b64url.encode(url)}`;
+  return plain && parsed.protocol === 'https:' ? `u.${parsed.host}` : `b.${b64url.encode(url)}`;
 }
 
 function targetFor(token: string): Target | null {

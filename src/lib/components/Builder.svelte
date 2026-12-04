@@ -32,6 +32,12 @@
   let carried = $derived(
     typedUrl && !locked && !taken.has(tokenFor(typedUrl) ?? typedUrl) ? typedUrl : null
   );
+  let addHint = $derived.by(() => {
+    if (carried || locked || !typed.trim()) return null;
+    return typedUrl
+      ? "You've already picked that one."
+      : 'Paste one web address at a time, like status.example.com';
+  });
   let chosen = $derived(taken.size + (carried ? 1 : 0));
   let full = $derived(chosen >= MAX_SERVICES);
 
@@ -89,6 +95,7 @@
           inputmode="url"
           bind:value={typed}
           disabled={locked}
+          aria-describedby={addHint ? 'paste-hint' : undefined}
           placeholder="https://status.example.com"
           onkeydown={(event) => {
             if (event.key !== 'Enter') return;
@@ -98,6 +105,9 @@
         />
         <button type="button" class="add" onclick={add} disabled={!carried}>Add</button>
       </div>
+      {#if addHint}
+        <p class="hint" id="paste-hint">{addHint}</p>
+      {/if}
     </div>
   </div>
 
@@ -138,11 +148,10 @@
               />
               <ServiceIcon
                 src={icons.replace('{domain}', entry.site)}
-                name={entry.name}
                 slug={entry.slug}
                 size={18}
               />
-              <span class="mono code">{stationCode(entry.slug)}</span>
+              <span class="mono code" aria-hidden="true">{stationCode(entry.slug)}</span>
               <span class="label">{entry.name}</span>
             </label>
           {/each}
@@ -222,6 +231,11 @@
       flex: 1 1 auto;
       min-inline-size: 0;
     }
+  }
+
+  .hint {
+    color: var(--text-muted);
+    font-size: 0.82rem;
   }
 
   .add {

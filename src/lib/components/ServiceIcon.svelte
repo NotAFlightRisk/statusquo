@@ -3,12 +3,11 @@
 
   interface Props {
     src: string;
-    name: string;
     slug: string;
     size?: number;
   }
 
-  let { src, name, slug, size = 22 }: Props = $props();
+  let { src, slug, size = 22 }: Props = $props();
   let failed = $state(false);
 </script>
 
@@ -19,7 +18,6 @@
     <img {src} alt="" width={size} height={size} loading="lazy" onerror={() => (failed = true)} />
   {/if}
 </span>
-<span class="sr-only">{name}</span>
 
 <style>
   .icon {

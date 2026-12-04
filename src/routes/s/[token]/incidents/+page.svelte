@@ -59,7 +59,7 @@
 
 <section class="panel">
   {#each data.incidents as incident (incident.service.token + incident.id)}
-    <IncidentItem {incident} service={incident.service} />
+    <IncidentItem {incident} service={incident.service} {base} />
   {:else}
     <p class="empty">Nothing matches that filter.</p>
   {/each}

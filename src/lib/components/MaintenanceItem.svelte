@@ -7,18 +7,19 @@
   interface Props {
     entry: Maintenance;
     service?: ServiceRef;
+    base?: string;
     detail?: boolean;
   }
 
-  let { entry, service, detail = false }: Props = $props();
+  let { entry, service, base, detail = false }: Props = $props();
 </script>
 
 <article class="entry">
   <p class="head">
     <span class="when mono" class:running={running(entry)}>{relative(entry.startsAt)}</span>
     {#if service}
-      <a class="who" href="/s/{service.token}">
-        <ServiceIcon src={service.icon} name={service.name} slug={service.slug} size={16} />
+      <a class="who" href="{base}/{service.slug}">
+        <ServiceIcon src={service.icon} slug={service.slug} size={16} />
         {service.name}
       </a>
     {/if}

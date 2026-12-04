@@ -7,10 +7,11 @@
   interface Props {
     incident: Incident;
     service?: ServiceRef;
+    base?: string;
     detail?: boolean;
   }
 
-  let { incident, service, detail = false }: Props = $props();
+  let { incident, service, base, detail = false }: Props = $props();
 
   let span = $derived.by(() => {
     if (!incident.endedAt) return incident.resolved ? null : 'ongoing';
@@ -23,8 +24,8 @@
   <p class="head">
     <StatusMark level={incident.level} />
     {#if service}
-      <a class="who" href="/s/{service.token}">
-        <ServiceIcon src={service.icon} name={service.name} slug={service.slug} size={16} />
+      <a class="who" href="{base}/{service.slug}">
+        <ServiceIcon src={service.icon} slug={service.slug} size={16} />
         {service.name}
       </a>
     {/if}

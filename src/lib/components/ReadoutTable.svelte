@@ -4,7 +4,7 @@
   import { minutesLabel, stationCode } from '#lib/format.js';
   import type { ServiceStats } from '#lib/stats.js';
 
-  let { rows }: { rows: ServiceStats[] } = $props();
+  let { rows, base }: { rows: ServiceStats[]; base: string } = $props();
 </script>
 
 <table>
@@ -23,14 +23,9 @@
     {#each rows as row (row.service.token)}
       <tr>
         <th scope="row">
-          <a href="/s/{row.service.token}">
-            <ServiceIcon
-              src={row.service.icon}
-              name={row.service.name}
-              slug={row.service.slug}
-              size={16}
-            />
-            <span class="mono code">{stationCode(row.service.slug)}</span>
+          <a href="{base}/{row.service.slug}">
+            <ServiceIcon src={row.service.icon} slug={row.service.slug} size={16} />
+            <span class="mono code" aria-hidden="true">{stationCode(row.service.slug)}</span>
             {row.service.name}
           </a>
         </th>

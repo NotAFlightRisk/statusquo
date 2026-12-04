@@ -39,6 +39,10 @@ describe('tokenFor', () => {
     expect(tokenFor('https://www.githubstatus.com')).toBe('github');
   });
 
+  it('knows a catalogue page pasted over plain http too', () => {
+    expect(tokenFor('http://www.githubstatus.com')).toBe('github');
+  });
+
   it('keeps a plain host readable in the URL', () => {
     expect(tokenFor('https://status.example.com')).toBe('u.status.example.com');
   });

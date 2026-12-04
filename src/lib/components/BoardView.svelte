@@ -55,7 +55,7 @@
       {/if}
     </div>
     {#each incidents.slice(0, SUMMARY) as incident (incident.service.token + incident.id)}
-      <IncidentItem {incident} service={incident.service} />
+      <IncidentItem {incident} service={incident.service} {base} />
     {:else}
       <p class="empty">
         Nothing on record. Either it has been a good few months, or these providers only publish
@@ -72,7 +72,7 @@
       {/if}
     </div>
     {#each maintenances.slice(0, SUMMARY) as entry (entry.service.token + entry.id)}
-      <MaintenanceItem {entry} service={entry.service} />
+      <MaintenanceItem {entry} service={entry.service} {base} />
     {:else}
       <p class="empty">No maintenance windows announced.</p>
     {/each}

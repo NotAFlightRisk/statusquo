@@ -34,7 +34,7 @@
   <h2 id="record-title">The record</h2>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroller" tabindex="0" role="region" aria-labelledby="record-title">
-    <ReadoutTable rows={data.stats} />
+    <ReadoutTable rows={data.stats} {base} />
   </div>
 </section>
 

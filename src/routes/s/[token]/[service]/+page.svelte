@@ -39,7 +39,7 @@
 <header class="intro">
   <p class="stamp"><a href={base}>← {data.board.title}</a></p>
   <div class="who">
-    <ServiceIcon src={service.icon} name={service.name} slug={service.slug} size={40} />
+    <ServiceIcon src={service.icon} slug={service.slug} size={40} />
     <div>
       <h1>{service.name}</h1>
       <p class="stamp">
