@@ -8,7 +8,7 @@ export const MAX_SERVICES = 10;
 const DNS_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 
 const PRIVATE_SUFFIX =
-  /\.(local|internal|localdomain|home|lan|intranet|corp|test|example|invalid)$/i;
+  /\.(local|localhost|internal|localdomain|home|home\.arpa|lan|intranet|corp|test|example|invalid)$/i;
 
 const b64url = {
   encode: (value: string) => btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),

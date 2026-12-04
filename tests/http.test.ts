@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchText } from '../src/lib/server/http';
+import { fetchText, webLink } from '../src/lib/server/http';
 
 const reply = (status: number, headers: Record<string, string> = {}, body = 'ok') =>
   new Response(body, { status, headers });
@@ -43,5 +43,19 @@ describe('fetchText', () => {
   it('returns nothing on an upstream error rather than throwing', async () => {
     vi.stubGlobal('fetch', async () => reply(503));
     expect(await fetchText('https://status.example.com')).toBeNull();
+  });
+});
+
+describe('webLink', () => {
+  const base = 'https://status.example.com/history.rss';
+
+  it('resolves a relative link against where it came from', () => {
+    expect(webLink(base, '/incidents/42')).toBe('https://status.example.com/incidents/42');
+  });
+
+  it('drops anything that is not a plain web link', () => {
+    expect(webLink(base, 'javascript:alert(1)')).toBeUndefined();
+    expect(webLink(base, 'data:text/html,hi')).toBeUndefined();
+    expect(webLink(base, 'http://[')).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import type { Adapter } from './types';
 import type { Level } from '#lib/types.js';
 import { worst } from '#lib/status.js';
-import { at, fetchJson } from '../http';
+import { at, fetchJson, webLink } from '../http';
 
 const COMPONENT: Level[] = ['unknown', 'operational', 'degraded', 'partial', 'major'];
 const SCHEDULE = ['scheduled', 'in_progress', 'completed'];
@@ -91,7 +91,7 @@ export const cachet: Adapter = {
             resolved,
             startedAt: started,
             endedAt: resolved ? stamp(entry.updated_at ?? entry.created_at) : null,
-            url: entry.permalink,
+            url: webLink(base, entry.permalink),
             updates: entry.message ? [{ at: started, status: 'update', body: entry.message }] : []
           };
         }),
@@ -104,7 +104,7 @@ export const cachet: Adapter = {
             status: 'scheduled',
             startsAt: stamp(entry.scheduled_at as string),
             endsAt: null,
-            url: entry.permalink,
+            url: webLink(base, entry.permalink),
             updates: []
           })),
         ...list(schedules).map((entry) => ({

@@ -51,3 +51,10 @@ export async function fetchJson<T>(url: string): Promise<T | null> {
 export function at(base: string, path: string): string {
   return new URL(path, base).href;
 }
+
+/** A provider's link, kept only when it's a plain web address. */
+export function webLink(base: string, link?: string): string | undefined {
+  if (!link || !URL.canParse(link, base)) return undefined;
+  const url = new URL(link, base);
+  return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
+}

@@ -16,7 +16,7 @@ export const GET: RequestHandler = ({ url }) => {
 
   const unique = [...new Set(tokens)].slice(0, MAX_SERVICES);
   if (!unique.length) {
-    redirect(303, '/?problem=Pick+at+least+one+service%2C+or+paste+a+status+page+address.');
+    redirect(303, '/?problem=empty');
   }
   redirect(303, `/s/${unique.join(',')}`);
 };

@@ -1,7 +1,7 @@
 import type { Adapter } from './types';
 import type { Incident, Maintenance } from '#lib/types.js';
 import { levelFromText, worst } from '#lib/status.js';
-import { at, fetchText } from '../http';
+import { at, fetchText, webLink } from '../http';
 
 const FEED_PATHS = [
   '/history.rss',
@@ -49,7 +49,7 @@ const href = (chunk: string) => {
   return (/<link[^>]+href="([^"]+)"/i.exec(chunk) ?? [])[1];
 };
 
-export function parseFeed(xml: string): FeedItem[] {
+export function parseFeed(xml: string, base: string): FeedItem[] {
   const chunks = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
   return chunks
     .map((chunk, index) => {
@@ -59,7 +59,7 @@ export function parseFeed(xml: string): FeedItem[] {
         id: tag(chunk, 'guid', 'id') || `item-${index}`,
         title: tag(chunk, 'title'),
         body: tag(chunk, 'description', 'content:encoded', 'content', 'summary'),
-        link: href(chunk),
+        link: webLink(base, href(chunk)),
         at: stamp && !Number.isNaN(stamp.valueOf()) ? stamp.toISOString() : ''
       };
     })
@@ -72,7 +72,7 @@ const isEnglish = (link: string) => /hreflang="en|english|\/en[./]/i.test(link);
 /** Takes a pasted feed as it is, else finds one by autodiscovery, then by the usual paths. */
 export async function loadFeedItems(base: string): Promise<FeedItem[]> {
   const page = await fetchText(base, 'text/html');
-  const pasted = page && isFeed(page.body) ? parseFeed(page.body) : [];
+  const pasted = page && isFeed(page.body) ? parseFeed(page.body, page.url) : [];
   if (pasted.length) return pasted;
 
   const discovered = page
@@ -89,7 +89,7 @@ export async function loadFeedItems(base: string): Promise<FeedItem[]> {
   for (const url of [...discovered, ...FEED_PATHS.map((path) => at(base, path))]) {
     const res = await fetchText(url, 'application/rss+xml, application/atom+xml, application/xml');
     if (res && isFeed(res.body)) {
-      const items = parseFeed(res.body);
+      const items = parseFeed(res.body, res.url);
       if (items.length) return items;
     }
   }
