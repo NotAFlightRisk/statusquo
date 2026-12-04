@@ -22,14 +22,14 @@ export interface FeedItem {
   at: string;
 }
 
-const strip = (value: string) =>
+export const strip = (value: string) =>
   value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
+    .replace(/<[a-z/!][^>]*>/gi, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
@@ -66,20 +66,29 @@ export function parseFeed(xml: string): FeedItem[] {
     .filter((item) => item.title && item.at);
 }
 
-/** Finds a feed by autodiscovery first, then by the paths providers conventionally use. */
+const isFeed = (body: string) => /<(rss|feed)[\s>]/i.test(body.slice(0, 800));
+const isEnglish = (link: string) => /hreflang="en|english|\/en[./]/i.test(link);
+
+/** Takes a pasted feed as it is, else finds one by autodiscovery, then by the usual paths. */
 export async function loadFeedItems(base: string): Promise<FeedItem[]> {
   const page = await fetchText(base, 'text/html');
+  const pasted = page && isFeed(page.body) ? parseFeed(page.body) : [];
+  if (pasted.length) return pasted;
+
   const discovered = page
     ? [...page.body.matchAll(/<link[^>]+rel="alternate"[^>]*>/gi)]
-        .filter((match) => /(rss|atom)\+xml/i.test(match[0]))
-        .map((match) => (/href="([^"]+)"/i.exec(match[0]) ?? [])[1])
-        .filter(Boolean)
-        .map((url) => at(page.url, url as string))
+        .map((match) => match[0])
+        .filter((link) => /(rss|atom)\+xml/i.test(link))
+        .sort((a, b) => Number(isEnglish(b)) - Number(isEnglish(a)))
+        .map((link) => (/href="([^"]+)"/i.exec(link) ?? [])[1])
+        .filter((url): url is string => Boolean(url) && URL.canParse(url, page.url))
+        .slice(0, 2)
+        .map((url) => at(page.url, url))
     : [];
 
   for (const url of [...discovered, ...FEED_PATHS.map((path) => at(base, path))]) {
     const res = await fetchText(url, 'application/rss+xml, application/atom+xml, application/xml');
-    if (res && /<(rss|feed)[\s>]/i.test(res.body.slice(0, 800))) {
+    if (res && isFeed(res.body)) {
       const items = parseFeed(res.body);
       if (items.length) return items;
     }

@@ -2,6 +2,7 @@ import type { Adapter } from './types';
 import type { Incident, Level, Maintenance, Update } from '#lib/types.js';
 import { levelFromText, worst } from '#lib/status.js';
 import { at, fetchJson } from '../http';
+import { strip } from './feed';
 
 const INDICATOR: Record<string, Level> = {
   none: 'operational',
@@ -63,7 +64,7 @@ const updates = (raw: RawUpdate[] = []): Update[] =>
   (Array.isArray(raw) ? raw : []).map((entry) => ({
     at: entry.created_at,
     status: entry.status,
-    body: entry.body
+    body: strip(entry.body ?? '')
   }));
 
 const toIncident = (raw: RawIncident): Incident => ({
