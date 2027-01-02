@@ -14,7 +14,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/archivo": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@sentry/browser": "^11.29.0",
     "@sentry/vite-plugin": "^11.29.0",
